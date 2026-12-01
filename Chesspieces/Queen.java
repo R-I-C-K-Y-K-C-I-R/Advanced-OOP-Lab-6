@@ -14,7 +14,8 @@ public class Queen extends Rook{
         int x_diff = Math.abs(this.x.ordinal() - x.ordinal());
         int y_diff = Math.abs(this.y - y);
         // bishop logic checks if the piece moved the same distance along the x and y positons, or a diagonal
-        return (x_diff == y_diff);
+        // x_diff > 0 makes sure the piece actually moves (can't "move" to its own square)
+        return (x_diff == y_diff) && (x_diff > 0);
     }
 
     // 2. Override moveTo by using Rook's logic or Bishop's logic
