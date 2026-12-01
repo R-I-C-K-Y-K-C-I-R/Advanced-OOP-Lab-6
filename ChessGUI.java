@@ -13,11 +13,10 @@ public class ChessGUI {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(800, 800);
 
-        // ===== LIVE: Board panel (slide 14) =====
-        // TODO: create boardContainerPanel with a 8x8 GridLayout
+        //boardContainerPanel with a 8x8 GridLayout
         JPanel boardContainerPanel = new JPanel(new GridLayout(8,8)); // Contains 8 x 8 grid
 
-        // Build the 81 cells (each cell is a panel -> panels within panels)
+        // Build the 81 cells
         JPanel[][] boardCellArray = new JPanel[8][8]; // references to each board cell for later GUI updates
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
@@ -30,105 +29,107 @@ public class ChessGUI {
         }
         frame.add(boardContainerPanel, BorderLayout.CENTER);
         
+        // Create Dropdown selector for piece type
+        String[] pieces = {"Pawn", "Rook", "Bishop", "Knight", "Queen", "King"};
+        JComboBox<String> pieceSelector = new JComboBox<>(pieces);
+        
+        JTextField rowSelector = new JTextField(2);
+        JTextField colSelector = new JTextField(2);
+        JTextField colorSelector = new JTextField(4);
 
-        // ===== PROVIDED: Components (slides 15-16) =====
-        String[] indices = {"0", "1", "2"};
-        JComboBox<String> rowSelector = new JComboBox<>(indices);
-        JComboBox<String> colSelector = new JComboBox<>(indices);
-
-        String[] options = {"X","O"};
-        JComboBox<String> pieceSelector = new JComboBox<>(options);
-
-        // Class Exercise: add pieces string[] array and pieceSelector as comboBox.
-
+        // Create buttons
         JButton placePieceButton = new JButton("Place Piece");
-        JButton clearButton = new JButton("Clear Board");
-        JButton checkWin = new JButton("Check Win");
+        JButton movePieceButton = new JButton("Move Piece");
+        JButton exitButton = new JButton("Exit");
 
-        // Class Exercise: add compenets to controlPanel
+        // Add components to control panels
         JPanel controlPanel = new JPanel();
+        controlPanel.add(new JLabel("Piece Type"));
+        controlPanel.add(pieceSelector);
+        controlPanel.add(new JLabel("Color"));
+        controlPanel.add(colorSelector);
         controlPanel.add(new JLabel("Row"));
         controlPanel.add(rowSelector);
         controlPanel.add(new JLabel("Column"));
         controlPanel.add(colSelector);
-        controlPanel.add(new JLabel("Piece Type"));
-        controlPanel.add(pieceSelector);
+        controlPanel.add(new JLabel("Color"));
+        controlPanel.add(colorSelector);
 
         controlPanel.add(placePieceButton);
-        controlPanel.add(clearButton);
-        controlPanel.add(checkWin);
+        controlPanel.add(movePieceButton);
+        controlPanel.add(exitButton);
 
-        frame.add(controlPanel, BorderLayout.SOUTH);
+        frame.add(controlPanel, BorderLayout.NORTH);
 
-       
+        JPanel westLabels = new JPanel(new GridLayout(8, 1));
+        for (int row = 0; row < 8; row++) {
+            // 8 down to 1 from top to bottom
+            JLabel rowLabel = new JLabel("  "+String.valueOf(8 - row)+"  ", JLabel.CENTER);
+            westLabels.add(rowLabel);
+        }
 
-        String[][] gameBoard = new String[8][8];
+        frame.add(westLabels, BorderLayout.WEST);
+        
+        JPanel southLabels = new JPanel(new GridLayout(1, 8));
+        JLabel colLabel = new JLabel("           A", JLabel.CENTER);
+        JLabel colLabel2 = new JLabel("          B", JLabel.CENTER);
+        JLabel colLabel3 = new JLabel("         C", JLabel.CENTER);
+        JLabel colLabel4 = new JLabel("        D", JLabel.CENTER);
+        JLabel colLabel5 = new JLabel("      E", JLabel.CENTER);
+        JLabel colLabel6 = new JLabel("    F", JLabel.CENTER);
+        JLabel colLabel7 = new JLabel("  G", JLabel.CENTER);
+        JLabel colLabel8 = new JLabel("H", JLabel.CENTER);
+        southLabels.add(colLabel);
+        southLabels.add(colLabel2);
+        southLabels.add(colLabel3);
+        southLabels.add(colLabel4);
+        southLabels.add(colLabel5);
+        southLabels.add(colLabel6);
+        southLabels.add(colLabel7);
+        southLabels.add(colLabel8);
+           
+        frame.add(southLabels, BorderLayout.SOUTH);
 
         // Listeners
-/*
+        exitButton.addActionListener(e -> {
+            frame.dispose();
+            System.exit(0);
+        });
+        /*
         placePieceButton.addActionListener(e -> {
-            int row = Integer.parseInt((String) rowSelector.getSelectedItem());
-            int col = Integer.parseInt((String) colSelector.getSelectedItem());
+            String row_input = rowSelector.getText(); 
+            String col_input = colSelector.getText();
+            String color_input = colorSelector.getText();
             String selectedPiece = (String) pieceSelector.getSelectedItem();
 
+            // We can treat the input from the edit boxes as strings, but we need to convert them to the appropriate types for our chess pieces
+            // We can reuse some of the logic from Runner.java to validate the input and convert it to the appropriate types
+
+            //Checks if the board is empty. If it is not, it means user wants to add a new piece, so it clears the board first.
             if (boardCellArray[row][col].getComponentCount()>0){
-                JOptionPane.showMessageDialog(frame, "Place is not empty");
-                return;
-            }
-
-            if (selectedPiece.equals("X")){
-                placeImage(boardCellArray, row, col, "images/x.png");
-            }else if (selectedPiece.equals("O")){
-                placeImage(boardCellArray, row, col, "images/o.png");
-            }
-
-            //Dialog box confirming placing a piece (now with choices)
-            String [] options2 = {"Continue", "Undo"}; // Custom labels
-            int choice = JOptionPane.showOptionDialog(
-                frame, // parent component
-                "Placed " + selectedPiece + " at " + row + ", " + col, // Message
-                "Confirm Move", // title of box
-                JOptionPane.YES_NO_OPTION, // type of option set
-                JOptionPane.QUESTION_MESSAGE, // Type of message (info, warning, etc.)
-                null, // custom icon
-                options2, // array of button labels
-                options2[0] // default selected option.
-            );
-
-            switch (choice) {
-                case 0:
-                    gameBoard[row][col]=selectedPiece;
-                    return;
-                case 1:
-                    boardCellArray[row][col].removeAll();
-                    boardCellArray[row][col].revalidate();
-                    boardCellArray[row][col].repaint();
-            }
-        });
-
-        clearButton.addActionListener(e -> {
-            for(int row=0; row<3;row++){
-                for(int col=0; col<3;col++){
-                    boardCellArray[row][col].removeAll();
-                    boardCellArray[row][col].revalidate();
-                    boardCellArray[row][col].repaint();
-                    gameBoard[row][col]=null;
+                JOptionPane.showMessageDialog(frame, "Selecting New Piece");
+                for(int row=0; row<8;row++){
+                    for(int col=0; col<8;col++){
+                        boardCellArray[row][col].removeAll();
+                        boardCellArray[row][col].revalidate();
+                        boardCellArray[row][col].repaint();
+                    }
                 }
             }
-            JOptionPane.showMessageDialog(frame, "I have emptied your board");
+
+            //How we can add pieces once we have correct input
+            if (selectedPiece.equals("rook")){
+                placeImage(boardCellArray, row, col, "images/rook.jpeg");
+            }else if (selectedPiece.equals("queen")){
+                placeImage(boardCellArray, row, col, "images/queen.png");
+            }
+    
         });
-        // Check win listener
-        checkWin.addActionListener(e -> {
-             WinChecker winCheckerObject = new WinChecker(gameBoard);
-             if (winCheckerObject.checkWin("X")) {
-                 JOptionPane.showMessageDialog(frame, "X Wins!");
-             } else if (winCheckerObject.checkWin("O")) {
-                 JOptionPane.showMessageDialog(frame, "O Wins!");
-             } else {
-                 JOptionPane.showMessageDialog(frame, "No win.");
-             }
+        movePieceButton.addActionListener(e -> {
+            // Implement move piece logic here
         });
-    */    
+
+        */    
         frame.setVisible(true);
     }
 
@@ -147,7 +148,3 @@ public class ChessGUI {
         boardCellArray[row][col].repaint();
     }
 }
-
-
-
-
